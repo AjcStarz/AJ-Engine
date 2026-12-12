@@ -35,11 +35,12 @@ class OptionsMenuState extends MusicBeatState
 			new AutoPauseOption("If checked, it will automatically pause the game when it loses focus"),
 			#if !html5
 			new FramerateOption("Self explanatory. Use your left and right arrow keys to switch between your framerate. [DEFAULT: 120]"), 
-			// HTML5 has some Vsync enabled by default so this option is pretty much useless on web builds
+	// HTML5 has some fuck ass bitch ass Vsync shit enabled by default so this option is pretty much useless on web builds FUCK HTML5 BITCHES LIKE WHAT THE FUCK IS THIS SHIT, I CANT EVEN CHANGE MY FRAMERATE ON WEB BUILDS, WHAT THE FUCK IS THIS SHIT
 			#end
 			new GhostTappingOption("If checked, you won't get misses from mashing keys while there are no notes to hit."),
 			new NotesplashOption("If unchecked, hitting 'Sick!' notes won't show firework particles."),
 			new OpponentLightStrums("If checked, your opponents note strums light up whenever its their turn to sing."),
+			new ColoredHealthBarOption("If checked, the health bar matches each character's icon color."),
 		]),
 
 		new OptionCatagory("Controls", []),

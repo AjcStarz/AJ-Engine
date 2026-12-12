@@ -27,8 +27,10 @@ class FreeplayState extends MusicBeatState
 	var scoreBG:FlxSprite;
 	var scoreText:FlxText;
 	var diffText:FlxText;
+	var ratingText:FlxText;
 	var lerpScore:Float = 0;
 	var intendedScore:Int = 0;
+	var curRating:String = "UNRATED";
 
 	private var grpSongs:FlxTypedGroup<Alphabet>;
 	private var coolColors = [
@@ -51,22 +53,34 @@ class FreeplayState extends MusicBeatState
 		Paths.clearStoredMemory();
 
 		#if desktop
-		// Updating Discord Rich Presence
 		DiscordClient.changePresence("In the Menus", null);
 		#end
 
-		var isDebug:Bool = false;
-
 		#if debug
 		addSong('test', 5, 'bf-pixel');
-		isDebug = true;
 		#end
 
 		var initSonglist = CoolUtil.coolTextFile(Paths.txt('freeplaySonglist'));
 
 		for (i in 0...initSonglist.length)
 		{
-			songs.push(new SongMetadata(initSonglist[i], 0, 'gf'));
+			var line:String = initSonglist[i].trim();
+			if (line == "") continue;
+
+			var data:Array<String> = line.split(':');
+			var songName:String = data[0].trim();
+			var charIcon:String = data.length > 1 ? data[1].trim() : 'gf';
+			var weekNum:Int = data.length > 2 ? Std.parseInt(data[2].trim()) : 0;
+			var songColor:FlxColor = coolColors[weekNum % coolColors.length];
+
+			if (data.length > 3 && data[3].trim() != "")
+			{
+				var parsedColor:Null<FlxColor> = FlxColor.fromString(data[3].trim());
+				if (parsedColor != null)
+					songColor = parsedColor;
+			}
+
+			addSong(songName, weekNum, charIcon, songColor);
 		}
 
 		if (FlxG.sound.music != null)
@@ -74,31 +88,6 @@ class FreeplayState extends MusicBeatState
 			if (!FlxG.sound.music.playing)
 				FlxG.sound.playMusic(Paths.music('freakyMenu'));
 		}
-
-		if (!FlxG.save.data.WeekUnlocked)
-		{
-			if (StoryMenuState.weekUnlocked[1]|| isDebug)
-				addWeek(['Bopeebo', 'Fresh', 'Dadbattle'], 1, ['dad']);
-	
-			if (StoryMenuState.weekUnlocked[2] || isDebug)
-				addWeek(['Spookeez', 'South', 'Monster'], 2, ['spooky', 'spooky', 'monster']);
-	
-			if (StoryMenuState.weekUnlocked[3] || isDebug)
-				addWeek(['Pico', 'Philly', 'Blammed'], 3, ['pico']);
-	
-			if (StoryMenuState.weekUnlocked[4] || isDebug)
-				addWeek(['Satin-Panties', 'High', 'Milf'], 4, ['mom']);
-	
-			if (StoryMenuState.weekUnlocked[5] || isDebug)
-				addWeek(['Cocoa', 'Eggnog', 'Winter-Horrorland'], 5, ['parents-christmas', 'parents-christmas', 'monster-christmas']);
-	
-			if (StoryMenuState.weekUnlocked[6] || isDebug)
-				addWeek(['Senpai', 'Roses', 'Thorns'], 6, ['senpai', 'senpai', 'spirit']);
-			
-			if (StoryMenuState.weekUnlocked[7] || isDebug)
-				addWeek(['Ugh', 'Guns', 'Stress'], 7, ['tankman']);
-		}
-
 
 		bg = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
 		add(bg);
@@ -116,7 +105,6 @@ class FreeplayState extends MusicBeatState
 			var icon:HealthIcon = new HealthIcon(songs[i].songCharacter);
 			icon.sprTracker = songText;
 
-			// using a FlxGroup is too much fuss!
 			iconArray.push(icon);
 			add(icon);
 		}
@@ -124,7 +112,7 @@ class FreeplayState extends MusicBeatState
 		scoreText = new FlxText(FlxG.width * 0.7, 5, 0, "", 32);
 		scoreText.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, RIGHT);
 
-		scoreBG = new FlxSprite(scoreText.x - 6, 0).makeGraphic(1, 66, 0xFF000000);
+		scoreBG = new FlxSprite(scoreText.x - 6, 0).makeGraphic(1, 96, 0xFF000000);
 		scoreBG.antialiasing = true;
 		scoreBG.alpha = 0.6;
 		add(scoreBG);
@@ -132,6 +120,10 @@ class FreeplayState extends MusicBeatState
 		diffText = new FlxText(scoreText.x, scoreText.y + 36, 0, "", 24);
 		diffText.font = scoreText.font;
 		add(diffText);
+
+		ratingText = new FlxText(scoreText.x, diffText.y + 28, 0, "", 22);
+		ratingText.font = scoreText.font;
+		add(ratingText);
 
 		add(scoreText);
 
@@ -149,9 +141,12 @@ class FreeplayState extends MusicBeatState
 		Paths.clearUnusedMemory();
 	}
 
-	public function addSong(songName:String, weekNum:Int, songCharacter:String)
+	public function addSong(songName:String, weekNum:Int, songCharacter:String, ?color:FlxColor)
 	{
-		songs.push(new SongMetadata(songName, weekNum, songCharacter));
+		if (color == null)
+			color = coolColors[weekNum % coolColors.length];
+
+		songs.push(new SongMetadata(songName, weekNum, songCharacter, color));
 	}
 
 	public function addWeek(songs:Array<String>, weekNum:Int, ?songCharacters:Array<String>)
@@ -179,7 +174,7 @@ class FreeplayState extends MusicBeatState
 		}
 
 		lerpScore = CoolUtil.coolLerp(lerpScore, intendedScore, 0.4);
-		bg.color = FlxColor.interpolate(bg.color, coolColors[songs[curSelected].week % coolColors.length], CoolUtil.camLerpShit(0.045));
+		bg.color = FlxColor.interpolate(bg.color, songs[curSelected].color, CoolUtil.camLerpShit(0.045));
 
 		scoreText.text = "PERSONAL BEST:" + Math.round(lerpScore);
 		positionHighscore();
@@ -232,10 +227,12 @@ class FreeplayState extends MusicBeatState
 
 		#if !switch
 		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficulty);
+		curRating = Highscore.getRating(songs[curSelected].songName, curDifficulty);
 		#end
 
 		PlayState.storyDifficulty = curDifficulty;
 		diffText.text = '< ' + CoolUtil.difficultyString() + ' >';
+		ratingText.text = 'Rating: ' + curRating;
 		positionHighscore();
 	}
 
@@ -252,7 +249,11 @@ class FreeplayState extends MusicBeatState
 
 		#if !switch
 		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficulty);
+		curRating = Highscore.getRating(songs[curSelected].songName, curDifficulty);
 		#end
+
+		ratingText.text = 'Rating: ' + curRating;
+		positionHighscore();
 
 		var bullShit:Int = 0;
 
@@ -284,6 +285,8 @@ class FreeplayState extends MusicBeatState
 		scoreBG.x = FlxG.width - scoreBG.scale.x / 2;
 		diffText.x = scoreBG.x + scoreBG.width / 2;
 		diffText.x -= diffText.width / 2;
+		ratingText.x = scoreBG.x + scoreBG.width / 2;
+		ratingText.x -= ratingText.width / 2;
 	}
 }
 
@@ -292,11 +295,14 @@ class SongMetadata
 	public var songName:String = "";
 	public var week:Int = 0;
 	public var songCharacter:String = "";
+	public var color:FlxColor = FlxColor.WHITE;
 
-	public function new(song:String, week:Int, songCharacter:String)
+	public function new(song:String, week:Int, songCharacter:String, ?color:FlxColor)
 	{
 		this.songName = song;
 		this.week = week;
 		this.songCharacter = songCharacter;
+		if (color != null)
+			this.color = color;
 	}
 }

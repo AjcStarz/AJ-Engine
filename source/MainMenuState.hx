@@ -38,7 +38,7 @@ class MainMenuState extends MusicBeatState
 	var magenta:FlxSprite;
 	var camFollow:FlxObject;
 
-	var versionTxt:String = ' (GitHub exclusive build)';
+	var versionTxt:String = ' - AJ Engine 1.0';
 
 	override function create()
 	{
@@ -122,7 +122,7 @@ class MainMenuState extends MusicBeatState
 		// OldFlags doing (Thanks Again !!)
 		FlxG.camera.follow(camFollow, null, 0.06 * (30 / FlxG.save.data.framerateDraw));
 		
-		var versionShit:FlxText = new FlxText(5, FlxG.height - 18, 0, "v" + Application.current.meta.get('version') + versionTxt, 12);
+		var versionShit:FlxText = new FlxText(5, FlxG.height - 18, 0, "Funkin v" + Application.current.meta.get('version') + versionTxt, 12);
 		versionShit.scrollFactor.set();
 		versionShit.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(versionShit);

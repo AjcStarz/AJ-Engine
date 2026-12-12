@@ -133,6 +133,10 @@ class Option
 
 		if(FlxG.save.data.fps == null)
 			FlxG.save.data.fps = true;
+
+		if (FlxG.save.data.coloredHealthBar == null)
+			FlxG.save.data.coloredHealthBar = true;
+
 	}
 }
 
@@ -363,6 +367,29 @@ class OpponentLightStrums extends Option
 	private override function updateDisplay():String
 	{
 		return "Opponents light strums ";
+	}
+}
+
+class ColoredHealthBarOption extends Option
+{
+	public function new(desc:String)
+	{
+		super();
+		description = desc;
+	}
+
+	public override function press(changeData:Bool):Bool
+	{
+		if (changeData)
+			FlxG.save.data.coloredHealthBar = !FlxG.save.data.coloredHealthBar;
+		acceptValues = FlxG.save.data.coloredHealthBar;
+		display = updateDisplay();
+		return true;
+	}
+
+	private override function updateDisplay():String
+	{
+		return "Colored Health Bars ";
 	}
 }
 
